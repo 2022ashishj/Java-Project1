@@ -1,0 +1,7 @@
+# Tells Render how to host this app
+services:
+  - type: web
+    name: student-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /
