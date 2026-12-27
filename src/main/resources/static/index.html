@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student API</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+  form { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+  input, button { font: inherit; padding: .4rem .6rem; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #ddd; }
+</style>
+</head>
+<body>
+<h1>Students</h1>
+<form id="form">
+  <input name="name" placeholder="Name" aria-label="Name" maxlength="100" required>
+  <input name="email" type="email" placeholder="Email" aria-label="Email" maxlength="100" required>
+  <input name="course" placeholder="Course" aria-label="Course" maxlength="100" required>
+  <button>Add</button>
+</form>
+<p id="message" role="status"></p>
+<table>
+  <thead><tr><th>Id</th><th>Name</th><th>Email</th><th>Course</th><th></th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<p>Raw JSON: <a href="/api/students">/api/students</a></p>
+<script>
+const api = '/api/students';
+const form = document.getElementById('form');
+const message = document.getElementById('message');
+
+async function load() {
+  const students = await (await fetch(api)).json();
+  document.getElementById('rows').replaceChildren(...students.map(s => {
+    const row = document.createElement('tr');
+    for (const value of [s.id, s.name, s.email, s.course]) {
+      row.insertCell().textContent = value;
+    }
+    const button = document.createElement('button');
+    button.textContent = 'Delete';
+    button.onclick = async () => {
+      await fetch(`${api}/${s.id}`, { method: 'DELETE' });
+      load();
+    };
+    row.insertCell().append(button);
+    return row;
+  }));
+}
+
+form.onsubmit = async event => {
+  event.preventDefault();
+  const response = await fetch(api, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.fromEntries(new FormData(form)))
+  });
+  message.textContent = response.ok ? 'Added.' : `Could not add student (HTTP ${response.status}).`;
+  if (response.ok) form.reset();
+  load();
+};
+load();
+</script>
+</body>
+</html>
